@@ -8,7 +8,8 @@ Uppgiften prövar tre kursmål: projektarkitektur och hantering av API-nycklar (
 
 - Ni bygger en egen "Wrapped" för GitHub, i en grupp, i TypeScript utan ramverk.
 - Startrepot är en liten skiva som går hela vägen. Resten skriver ni.
-- Det viktiga är arkitekturen: domänen, portarna och adaptrarna. Varje person ska kunna förklara den.
+- Det viktiga är arkitekturen: domänen, portarna och adaptrarna.
+- Ni är klara när allt i listan under [När är ni klara?](#när-är-ni-klara) stämmer.
 
 ## Idén
 
@@ -48,7 +49,8 @@ Kraven:
 - Allt som kommer utifrån behandlas som `unknown` och kontrolleras innan det används.
 - Appen har minst tre vägar: startsidan, någons år (`/u/:login`) och en sida med de sparade åren.
 - Nycklarna finns bara i serverless-funktionerna, aldrig i webbläsaren.
-- Inga bibliotek eller ramverk i webbläsaren. Verktyg som Vite, TypeScript och ESLint går bra.- Gruppen använder bara gratismodeller via OpenRouter. Ingen behöver betala något.
+- Inga bibliotek eller ramverk i webbläsaren. Verktyg som Vite, TypeScript och ESLint går bra.
+- Gruppen använder bara gratismodeller via OpenRouter. Ingen behöver betala något.
 
 Utöver detta väljer gruppen själv hur koden skrivs, och försvarar sina val.
 
@@ -56,7 +58,7 @@ Utöver detta väljer gruppen själv hur koden skrivs, och försvarar sina val.
 
 Varje krav har ett skäl i appen:
 
-- Ni är fyra personer i samma repo. Med en tydlig plats för varje sak kan ni jobba samtidigt utan att krocka.
+- Ni är flera i samma repo. Med en tydlig plats för varje sak kan ni jobba samtidigt utan att krocka.
 - Bidragen dag för dag finns bara i GitHubs GraphQL-API, och det svarar inte utan token. Därför går anropet via en serverless-funktion, se nedan.
 - Gratismodellen tillåter 50 anrop per dag. Därför behövs falska adaptrar att utveckla mot.
 - Modellen kan hitta på saker. Därför räknar domänen fram sanningen, och modellen får bara formulera den.
@@ -96,7 +98,36 @@ Funktionen är redan skriven. Ni behöver inte kunna GraphQL. För er adapter ä
 
 ## Fördela arbetet
 
-Första dagen: gör en liten sak tillsammans innan ni delar upp er. Lägg till en ny siffra hela vägen, från en funktion i domänen till sidan. Då har alla sett hur delarna hänger ihop. [kom-igang.md](kom-igang.md) visar hur, steg för steg.
+Första dagen: gör en liten sak tillsammans innan ni delar upp er. Lägg till en ny siffra hela vägen, från en funktion i domänen till sidan. [kom-igang.md](kom-igang.md) visar hur, steg för steg.
+
+## När är ni klara?
+
+Ni är klara när allt i listan stämmer. Då är kraven för G uppfyllda, och ni kan sluta.
+
+**Appen**
+
+- [ ] `/#/u/namn` visar ett riktigt år från GitHub: antal bidrag, längsta svit, bästa dag och mest använda språk.
+- [ ] En text från modellen visas. Svarar modellen inte syns siffrorna ändå.
+- [ ] Ett år går att spara. `/#/sparade` listar de sparade åren, och de finns kvar efter omladdning.
+- [ ] Ett ogiltigt namn, ett namn som inte finns och en okänd adress ger en begriplig sida, inte en tom.
+- [ ] Appen är publicerad på Netlify och fungerar där.
+
+**Koden**
+
+- [ ] `npm run check` visar inga fel.
+- [ ] Statistiken räknas fram i domänen, med rena funktioner.
+- [ ] Inga bibliotek eller ramverk körs i webbläsaren.
+- [ ] GitHub och skribenten har var sin falsk och riktig adapter, och appen går att köra med båda.
+- [ ] De sparade åren ligger bakom en egen port.
+- [ ] Svaret från GitHub, svaret från modellen, det som läses från `localStorage` och namnet i adressen kontrolleras innan de används.
+- [ ] Inga nycklar finns i `dist/` efter `npm run build`.
+
+**Inlämningen**
+
+- [ ] README:n förklarar hur appen körs och har minst ett arkitekturbeslut per person.
+- [ ] Repot är taggat senast lördag 2 januari kl. 23.59.
+
+Allt i nästa avsnitt är frivilligt.
 
 ## Gör den till er egen
 
