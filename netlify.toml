@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# /api/github och /api/summary går till serverless-funktionerna.
+# Routern använder hash (/#/u/anna), så appen själv behöver inga fler regler.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
