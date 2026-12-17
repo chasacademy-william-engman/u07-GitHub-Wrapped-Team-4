@@ -15,8 +15,7 @@ function link(content: string, href: string): HTMLAnchorElement {
   return element;
 }
 
-//Här börjar rendering, det är detta som skapar sidan.
-// Alltså ingen desgn i HTML utan vi gör allt i kod.
+// Endast statisk HTML i mallarna. Dynamiska värden sätts med textContent.
 export function renderForm(
   root: HTMLElement,
   onSubmit: (login: string) => void,
@@ -26,17 +25,35 @@ export function renderForm(
   input.required = true;
   input.autocomplete = "off";
 
-  const label = text("label", "Användarnamn på GitHub ");
-  label.append(input);
+  const label = text("label", "GitHub username");
+  const field = document.createElement("span");
+  field.className = "field";
+  field.innerHTML = '<span aria-hidden="true">@</span>';
+  field.append(input);
+  label.append(field);
 
   const form = document.createElement("form");
-  form.append(label, text("button", "Visa året"));
+  const button = text("button", "View recap");
+  form.append(label, button, text("p", "Shows sample stats for any username."));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     onSubmit(input.value.trim());
   });
 
-  root.replaceChildren(text("h1", "Året i kod"), form);
+  const home = document.createElement("section");
+  home.className = "home";
+  home.innerHTML = `
+    <div>
+      <h1>Your year<br />in code<span>.</span></h1>
+      <p>See your 2026 GitHub contributions and active days.</p>
+    </div>
+    <figure>
+      <img src="/bear.svg" alt="Space Bear typing on a laptop with code on the screen" />
+      <figcaption>Space Bear <span>2026</span></figcaption>
+    </figure>
+  `;
+  home.append(form);
+  root.replaceChildren(home);
   input.focus();
 }
 
@@ -46,18 +63,35 @@ export function renderYear(
   total: number,
   activeDays: number,
 ): void {
-  const number = text("p", `${total} bidrag`);
-  number.className = "number";
-
-  const activeDaysEl = text("p", `${activeDays} aktiva dagar`);
-  activeDaysEl.className = "number";
-
-  root.replaceChildren(
-    text("h1", `${login}, året i kod`),
-    number,
-    activeDaysEl,
-    link("Ett år till", "#/"),
-  );
+  const recap = document.createElement("article");
+  recap.innerHTML = `
+    <header>
+      <h1><span>2026</span> in code</h1>
+      <div class="meta">
+        <p><bdi></bdi> Jan 1 – Dec 31</p>
+        <p>This recap uses sample data.</p>
+      </div>
+    </header>
+    <section class="total">
+      <div>
+        <h2>Total contributions</h2>
+        <p class="number"></p>
+      </div>
+      <img src="/recap.svg" alt="" />
+    </section>
+    <section class="highlights">
+      <h2>Highlights</h2>
+      <dl>
+        <dt>Active days</dt>
+        <dd class="number"></dd>
+      </dl>
+    </section>
+  `;
+  recap.querySelector("bdi")!.textContent = `@${login}`;
+  recap.querySelector("p.number")!.textContent = String(total);
+  recap.querySelector("dd")!.textContent = `${activeDays} days`;
+  recap.append(link("Start over", "#/"));
+  root.replaceChildren(recap);
 }
 
 export function renderLoading(root: HTMLElement, message: string): void {
@@ -68,15 +102,15 @@ export function renderError(root: HTMLElement, message: string): void {
   const error = text("p", message);
   error.className = "error";
   root.replaceChildren(
-    text("h1", "Något gick snett"),
+    text("h1", "Something went wrong"),
     error,
-    link("Tillbaka", "#/"),
+    link("Back", "#/"),
   );
 }
 
 export function renderNotFound(root: HTMLElement): void {
   root.replaceChildren(
-    text("h1", "Sidan finns inte"),
-    link("Till startsidan", "#/"),
+    text("h1", "Page not found"),
+    link("Back to home", "#/"),
   );
 }

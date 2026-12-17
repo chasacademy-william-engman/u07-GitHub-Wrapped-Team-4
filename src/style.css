@@ -1,13 +1,9 @@
-/* En enkel grund, så att sidan går att läsa. Designen är er. */
-
 :root {
-  --bg: #f7f7f5;
-  --surface: #ffffff;
-  --text: #1f1f1f;
-  --muted: #666666;
-  --border: #d9d9d4;
-  --accent: #2f5fd0;
-  --error: #c62828;
+  color-scheme: dark;
+  --accent: #f5b489;
+  --muted: #c6c3bf;
+  --line: #494846;
+  --surface: #353331;
 }
 
 * {
@@ -15,94 +11,186 @@
 }
 
 body {
-  margin: 0 auto;
-  max-width: 40rem;
-  padding: 1.5rem 1rem 3rem;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  max-width: 74rem;
+  margin: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+  background: #202020;
+  color: #f8f6f1;
+  font: 1rem/1.5 system-ui, sans-serif;
 }
 
-a {
+header, footer {
+  padding-block: 1.5rem;
+}
+
+header {
+  border-bottom: 1px solid var(--line);
+}
+
+a, span {
   color: var(--accent);
 }
 
 nav a {
-  font-weight: 700;
+  color: inherit;
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
   text-decoration: none;
 }
 
+footer {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
 main {
-  margin: 1.5rem 0;
-  padding: 1.5rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding-block: clamp(2rem, 7vw, 5rem);
 }
 
 h1 {
-  margin: 0 0 1rem;
-  font-size: 1.6rem;
-  line-height: 1.2;
+  margin: 0 0 2rem;
+  font-size: clamp(2.15rem, 7vw, 6rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+/* Startvyn */
+.intro, .sample {
+  display: none;
+}
+
+main:has(form) {
+  display: grid;
+  max-width: 36rem;
+  margin-block: auto;
+}
+
+#app:has(form) {
+  display: contents;
+}
+
+h1:has(+ form)::after {
+  content: ".";
+  color: var(--accent);
+}
+
+main:has(form) .intro,
+main:has(form) .sample {
+  display: block;
+  color: var(--muted);
+}
+
+.intro {
+  margin: 0 0 2rem;
+  font-size: 1.25rem;
+}
+
+.sample {
+  order: 2;
+  margin: 0.875rem 0 0;
+  font-size: 0.9rem;
 }
 
 form {
-  display: grid;
-  gap: 1rem;
-  justify-items: start;
+  order: 1;
+  display: flex;
+  align-items: end;
+  gap: 0.875rem;
 }
 
-input,
-button {
+label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+input, button {
+  min-height: 3.5rem;
+  border-radius: 0.625rem;
   font: inherit;
 }
 
-input:not([type="radio"]) {
-  padding: 0.4rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-}
-
-fieldset {
-  margin: 0;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+input {
+  display: block;
+  width: 100%;
+  margin-top: 0.625rem;
+  padding: 0.75rem 1rem;
+  background: #272625;
+  color: inherit;
+  border: 1px solid #87817c;
 }
 
 button {
-  padding: 0.5rem 1.1rem;
-  border: 0;
-  border-radius: 6px;
   background: var(--accent);
-  color: #ffffff;
-  font-weight: 600;
+  color: #241e19;
+  border: 0;
+  padding: 0.75rem 1.5rem;
+  font-weight: 700;
   cursor: pointer;
+}
+
+button::after {
+  content: " →" / "";
+}
+
+button:hover {
+  background: #ffcaab;
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
-blockquote {
-  margin: 1rem 0;
-  padding-left: 1rem;
-  border-left: 3px solid var(--accent);
-}
-
+/* Årsöversikt */
 .number {
-  margin: 0;
-  font-size: 2.2rem;
+  margin: 0 0 2rem;
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
   font-weight: 700;
+  border-block: 1px solid var(--line);
+  padding-block: 1.25rem;
+}
+
+h1 + .number {
+  background: var(--surface);
+  border: 1px solid #87817c;
+  border-radius: 1rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  font-size: clamp(2.5rem, 8vw, 6.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+main a {
+  display: inline-block;
+  padding-block: 0.75rem;
+  font-weight: 600;
+  text-underline-offset: 0.25em;
 }
 
 .error {
-  color: var(--error);
+  color: #ffa89e;
 }
 
-#source {
-  color: var(--muted);
-  font-size: 0.9rem;
+@media (max-width: 32rem) {
+  form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  header, footer {
+    padding-block: 1rem;
+  }
+
+  .intro {
+    font-size: 1rem;
+  }
 }
