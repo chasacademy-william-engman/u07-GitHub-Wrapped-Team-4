@@ -16,3 +16,11 @@ export function total(days: Day[]): number {
 export function activeDays(days: Day[]): number {
   return days.filter((day) => day.count !== 0).length;
 }
+
+export function buildFacts(
+  username: string,
+  contributions: number,
+  year: number
+): string[] {
+  return [`${username} did ${contributions} contributions during ${year}`];
+}
