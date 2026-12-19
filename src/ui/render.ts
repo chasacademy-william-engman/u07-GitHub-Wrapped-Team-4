@@ -2,6 +2,7 @@
 // Text utifrån sätts med textContent, aldrig med innerHTML.
 
 // Hjälpfunktioner
+import type { Day } from "../domain/year";
 function text(tag: string, content: string): HTMLElement {
   const element = document.createElement(tag);
   element.textContent = content;
@@ -45,6 +46,9 @@ export function renderYear(
   login: string,
   total: number,
   activeDays: number,
+  bestDay: Day | null,
+  longestStreak: number,
+  topLanguage: string | null,
 ): void {
   const number = text("p", `${total} bidrag`);
   number.className = "number";
@@ -52,10 +56,25 @@ export function renderYear(
   const activeDaysEl = text("p", `${activeDays} aktiva dagar`);
   activeDaysEl.className = "number";
 
+  let bestDayText = "Ingen dag";
+
+  if (bestDay !== null) {
+    const date = new Date(bestDay.date).toLocaleDateString("sv-SE", {
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    });
+
+    bestDayText = `${date} (${bestDay.count} bidrag)`;
+  }
+
   root.replaceChildren(
     text("h1", `${login}, året i kod`),
     number,
     activeDaysEl,
+    text("p", `Bästa dagen: ${bestDayText}`),
+    text("p", `Längsta sviten: ${longestStreak} dagar`),
+    text("p", `Mest använda språket: ${topLanguage ?? "Inget språk"}`),
     link("Ett år till", "#/"),
   );
 }

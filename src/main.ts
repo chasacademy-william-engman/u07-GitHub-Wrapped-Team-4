@@ -1,7 +1,7 @@
 import { githubFake } from "./data/github-fake";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource } from "./domain/ports";
-import { total, activeDays } from "./domain/stats";
+import { total, activeDays, bestDay, longestStreak, topLanguage } from "./domain/stats";
 import {
   renderError,
   renderForm,
@@ -54,7 +54,15 @@ async function showYear(params: Params): Promise<void> {
     const year = await github.getYear(login);
     // Totalen räknas ut från funktionen total som är
     // importerad från stats.ts
-    renderYear(app, year.login, total(year.days), activeDays(year.days));
+    renderYear(
+  app,
+  year.login,
+  total(year.days),
+  activeDays(year.days),
+  bestDay(year.days),
+  longestStreak(year.days),
+  topLanguage(year.repos),
+);
   } catch (error) {
     renderError(
       app,
