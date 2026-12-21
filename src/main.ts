@@ -1,4 +1,5 @@
 import { githubFake } from "./data/github-fake";
+import { githubLive } from "./data/github-live";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource } from "./domain/ports";
 import { total, activeDays } from "./domain/stats";
@@ -17,11 +18,11 @@ import { navigate, startRouter, type Params } from "./ui/router";
 // Än så länge finns bara den falska adaptern. När ni har skrivit den riktiga
 // väljer ni mellan dem här, till exempel med ?live i adressen:
 //
-//   const live = new URLSearchParams(location.search).has("live");
-//   const github: GitHubSource = live ? githubLive : githubFake;
+const live = new URLSearchParams(location.search).has("live");
+const github: GitHubSource = live ? githubLive : githubFake;
 //
 // Samma sak gäller skribenten och de sparade åren.
-const github: GitHubSource = githubFake;
+// const github: GitHubSource = githubFake;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
