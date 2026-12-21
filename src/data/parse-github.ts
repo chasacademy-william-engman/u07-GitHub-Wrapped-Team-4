@@ -8,7 +8,7 @@ type GitHubRepo = {
   totalCount: number;
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
 const isGitHubDay = (value: unknown): value is GitHubDay =>
