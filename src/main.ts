@@ -1,7 +1,8 @@
 import { githubFake } from "./data/github-fake";
+import { writerFake } from "./data/writer-fake";
 import { isValidLogin } from "./domain/login";
-import type { GitHubSource } from "./domain/ports";
-import { total, activeDays } from "./domain/stats";
+import type { GitHubSource, Writer } from "./domain/ports";
+import { total, activeDays, buildFacts } from "./domain/stats";
 import {
   renderError,
   renderForm,
@@ -22,6 +23,8 @@ import { navigate, startRouter, type Params } from "./ui/router";
 //
 // Samma sak gäller skribenten och de sparade åren.
 const github: GitHubSource = githubFake;
+
+const writer: Writer = writerFake;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
@@ -44,6 +47,7 @@ function goToYear(login: string): void {
 
 // --- Vägen "/u/:login": någons år ---
 
+//Funktionen ansvarar för allt som ska hända när användaren vill se sitt år i kod.
 async function showYear(params: Params): Promise<void> {
   // Adressen är data utifrån. Ett ogiltigt namn ger "Sidan finns inte".
   const login = params.login;
@@ -51,14 +55,32 @@ async function showYear(params: Params): Promise<void> {
 
   renderLoading(app, "Hämtar året …");
   try {
+    //github = githubFake
     const year = await github.getYear(login);
+
+    // Hämtar login från year-objektet (string), från year.ts
+    const username = year.login;
+    // Hämtar days från year-objektet, summerar via stats.ts (number)
+    const contributions = total(year.days);
+    // Årtalet som uppgiften avser (number)
+    const yearNumber = 2026;
+
+    // Bygger faktameningar via stats.ts (string[])
+    const facts = buildFacts(username, contributions, yearNumber);
+
+    console.log(facts);
+
+    const summary = await writer.write(facts);
+
+    console.log(summary);
+
     // Totalen räknas ut från funktionen total som är
     // importerad från stats.ts
     renderYear(app, year.login, total(year.days), activeDays(year.days));
   } catch (error) {
     renderError(
       app,
-      error instanceof Error ? error.message : "Något gick fel.",
+      error instanceof Error ? error.message : "Något gick fel."
     );
   }
 }
@@ -76,5 +98,5 @@ startRouter(
     { path: "/", view: showForm },
     { path: "/u/:login", view: showYear },
   ],
-  showNotFound,
+  showNotFound
 );
