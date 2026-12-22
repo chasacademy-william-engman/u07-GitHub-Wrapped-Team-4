@@ -72,15 +72,23 @@ async function showYear(params: Params): Promise<void> {
     // Bygger faktameningar via stats.ts (string[])
     const facts = buildFacts(username, contributions, yearNumber);
 
-    console.log(facts);
+    let summary: string;
 
-    const summary = await writer.write(facts);
-
-    console.log(summary);
+    try {
+      summary = await writer.write(facts);
+    } catch {
+      summary = "Sammanfattningen kunde inte hämtas.";
+    }
 
     // Totalen räknas ut från funktionen total som är
     // importerad från stats.ts
-    renderYear(app, year.login, total(year.days), activeDays(year.days));
+    renderYear(
+      app,
+      year.login,
+      total(year.days),
+      activeDays(year.days),
+      summary
+    );
   } catch (error) {
     renderError(
       app,
