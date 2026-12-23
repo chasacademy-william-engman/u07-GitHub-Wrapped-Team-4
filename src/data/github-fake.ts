@@ -7,9 +7,11 @@ import type { GitHubSource } from "../domain/ports";
 // 34 bidrag, bästa dagen är 9 december (7 bidrag), längsta sviten är 5 dagar
 // (8–12 december) och det mest använda språket är TypeScript (50 commits).
 // Lägg gärna till fler dagar och repon när ni behöver dem.
+const slow = new URLSearchParams(location.search).has("slow");
 
 export const githubFake: GitHubSource = {
   async getYear(login) {
+    if (slow) await new Promise((resolve) => setTimeout(resolve, 3000));
     return {
       login,
       days: [

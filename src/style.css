@@ -632,3 +632,30 @@ bdi {
     padding-inline: 4rem;
   }
 }
+
+/* Raketen svävar tills laddningssidan byts ut */
+.shuttle img {
+  animation: float 2.4s ease-in-out infinite alternate;
+}
+
+.steps li {
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+
+@keyframes float {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shuttle img {
+    animation: none;
+  }
+}
