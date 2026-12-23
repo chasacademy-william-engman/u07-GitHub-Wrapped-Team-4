@@ -19,7 +19,7 @@ function link(content: string, href: string): HTMLAnchorElement {
 // Alltså ingen desgn i HTML utan vi gör allt i kod.
 export function renderForm(
   root: HTMLElement,
-  onSubmit: (login: string) => void,
+  onSubmit: (login: string) => void
 ): void {
   const input = document.createElement("input");
   input.name = "login";
@@ -45,6 +45,7 @@ export function renderYear(
   login: string,
   total: number,
   activeDays: number,
+  summary: string
 ): void {
   const number = text("p", `${total} bidrag`);
   number.className = "number";
@@ -52,11 +53,15 @@ export function renderYear(
   const activeDaysEl = text("p", `${activeDays} aktiva dagar`);
   activeDaysEl.className = "number";
 
+  const summaryEl = text("p", summary);
+  summaryEl.className = "summary";
+
   root.replaceChildren(
     text("h1", `${login}, året i kod`),
     number,
     activeDaysEl,
-    link("Ett år till", "#/"),
+    summaryEl,
+    link("Ett år till", "#/")
   );
 }
 
@@ -70,13 +75,13 @@ export function renderError(root: HTMLElement, message: string): void {
   root.replaceChildren(
     text("h1", "Något gick snett"),
     error,
-    link("Tillbaka", "#/"),
+    link("Tillbaka", "#/")
   );
 }
 
 export function renderNotFound(root: HTMLElement): void {
   root.replaceChildren(
     text("h1", "Sidan finns inte"),
-    link("Till startsidan", "#/"),
+    link("Till startsidan", "#/")
   );
 }
