@@ -3,8 +3,8 @@ import { writerFake } from "./data/writer-fake";
 import { writerLive } from "./data/writer-live";
 import { githubLive } from "./data/github-live";
 import { isValidLogin } from "./domain/login";
+import { total, activeDays, buildFacts, bestDay, longestStreak, topLanguage } from "./domain/stats";
 import type { GitHubSource, Writer } from "./domain/ports";
-import { total, activeDays, buildFacts } from "./domain/stats";
 import {
   renderError,
   renderForm,
@@ -83,12 +83,15 @@ async function showYear(params: Params): Promise<void> {
     // Totalen räknas ut från funktionen total som är
     // importerad från stats.ts
     renderYear(
-      app,
-      year.login,
-      total(year.days),
-      activeDays(year.days),
-      summary
-    );
+  app,
+  year.login,
+  total(year.days),
+  activeDays(year.days),
+  summary,
+  bestDay(year.days),
+  longestStreak(year.days),
+  topLanguage(year.repos),
+);
   } catch (error) {
     renderError(
       app,

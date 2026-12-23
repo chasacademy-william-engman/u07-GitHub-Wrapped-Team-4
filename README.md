@@ -134,3 +134,14 @@ Kontrollera själv: kör `npm run build` och sök efter nycklarna i `dist/`. De 
 1. Koppla gruppens repo till Netlify.
 2. Lägg in `GITHUB_TOKEN` och `OPENROUTER_API_KEY` under Environment variables i Netlify.
 3. Netlify bygger med `npm run build`. Regeln i `netlify.toml` skickar `/api/...` till funktionerna.
+## Arkitekturbeslut
+
+### Statistik – Samuel Goitom Gezai
+
+**Val:** Jag placerade statistikfunktionerna i `domain/stats.ts` som rena funktioner.
+
+**Alternativ:** Att göra beräkningarna direkt i vyn.
+
+**Varför:** Genom att separera beräkningarna från vyn blir funktionerna enklare att testa och återanvända. Samma data ger alltid samma resultat, oavsett vilken adapter vi använder.
+
+**Ansvarig:** Samuel Goitom Gezai.
