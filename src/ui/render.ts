@@ -16,6 +16,11 @@ const TRASH_ICON = `<svg viewBox="0 0 20 20" aria-hidden="true">
   <path d="M3.5 5.5h13M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M5 5.5l.8 10.6a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4L15 5.5M8.5 8.5v6M11.5 8.5v6" />
 </svg>`;
 
+// Pilen. Också en fast ikon.
+const ARROW_ICON = `<svg viewBox="0 0 20 20" aria-hidden="true">
+  <path d="M3 10h13m-5-5 5 5-5 5" />
+</svg>`;
+
 //Här börjar rendering, det är detta som skapar sidan.
 // Alltså ingen desgn i HTML utan vi gör allt i kod.
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -42,10 +47,8 @@ export function renderForm(
   const label = el("label", "", "Användarnamn på GitHub");
   label.htmlFor = "github-user";
 
-  const arrow = el("img", "");
-  arrow.src = "/icons/arrow.svg";
-  arrow.alt = "";
-  arrow.width = 20;
+  const submit = el("button", "button button--primary", "Visa året");
+  submit.insertAdjacentHTML("beforeend", ARROW_ICON);
 
   const form = el(
     "form",
@@ -55,7 +58,7 @@ export function renderForm(
       "div",
       "form-actions",
       el("div", "input-group", el("span", "", "@"), input),
-      el("button", "button button--primary", "Visa året", arrow),
+      submit,
     ),
     el("p", "note", "Visar statistik för ett användarnamn."),
   );
@@ -307,12 +310,7 @@ export function renderSaved(
       el("span", "", el("bdi", "", `@${login}`), el("span", "note", "2026")),
     );
     // Bara den fasta pilen läggs in som HTML, aldrig användarnamnet
-    userLink.insertAdjacentHTML(
-      "beforeend",
-      `<svg viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M3 10h13m-5-5 5 5-5 5" />
-      </svg>`,
-    );
+    userLink.insertAdjacentHTML("beforeend", ARROW_ICON);
 
     const removeButton = el("button", "icon-button");
     removeButton.type = "button";
