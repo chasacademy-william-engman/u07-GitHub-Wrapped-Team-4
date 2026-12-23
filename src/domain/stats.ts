@@ -22,5 +22,5 @@ export function buildFacts(
   contributions: number,
   year: number
 ): string[] {
-  return [`${username} did ${contributions} contributions during ${year}`];
+  return [`${username} gjorde ${contributions} bidrag under ${year}`];
 }
