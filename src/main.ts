@@ -1,15 +1,11 @@
 import { githubFake } from "./data/github-fake";
+import { writerFake } from "./data/writer-fake";
+import { writerLive } from "./data/writer-live";
+import { githubLive } from "./data/github-live";
 import { isValidLogin } from "./domain/login";
-import type { GitHubSource } from "./domain/ports";
-import { total, activeDays } from "./domain/stats";
-
-// ===== MOSTAFA START - Importera port och adapter =====
-
-import { savedLocal } from "./data/saved-local"; // Mostafa
-import type { SavedYears } from "./domain/ports"; // Mostafa
-
-// ===== MOSTAFA END =====
-
+import { total, activeDays, buildFacts, bestDay, longestStreak, topLanguage } from "./domain/stats";
+import type { GitHubSource, Writer, SavedYears } from "./domain/ports";
+import { savedLocal } from "./data/saved-local";
 import {
   renderError,
   renderForm,
@@ -30,11 +26,15 @@ import { navigate, startRouter, type Params } from "./ui/router";
 // Än så länge finns bara den falska adaptern. När ni har skrivit den riktiga
 // väljer ni mellan dem här, till exempel med ?live i adressen:
 //
-//   const live = new URLSearchParams(location.search).has("live");
+// Kontrollerar om live finns i webbadressen (boolean)
+const live = new URLSearchParams(location.search).has("live");
 //   const github: GitHubSource = live ? githubLive : githubFake;
+const github: GitHubSource = live ? githubLive : githubFake;
+// Väljer skribent beroende på live (Writer)
+const writer: Writer = live ? writerLive : writerFake;
 //
 // Samma sak gäller skribenten och de sparade åren.
-const github: GitHubSource = githubFake;
+// const github: GitHubSource = githubFake;
 
 // ===== MOSTAFA START - Välj adapter för sparade år =====
 
@@ -63,6 +63,7 @@ function goToYear(login: string): void {
 
 // --- Vägen "/u/:login": någons år ---
 
+//Funktionen ansvarar för allt som ska hända när användaren vill se sitt år i kod.
 async function showYear(params: Params): Promise<void> {
   // Adressen är data utifrån. Ett ogiltigt namn ger "Sidan finns inte".
   const login = params.login;
@@ -71,29 +72,46 @@ async function showYear(params: Params): Promise<void> {
   renderLoading(app, "Hämtar året .");
 
   try {
+    //github = githubFake
     const year = await github.getYear(login);
+
+    // Hämtar login från year-objektet (string), från year.ts
+    const username = year.login;
+    // Hämtar days från year-objektet, summerar via stats.ts (number)
+    const contributions = total(year.days);
+    // Årtalet som uppgiften avser (number)
+    const yearNumber = 2026;
+
+    // Bygger faktameningar via stats.ts (string[])
+    const facts = buildFacts(username, contributions, yearNumber);
+
+    let summary: string;
+
+    try {
+      summary = await writer.write(facts);
+    } catch {
+      summary = "Sammanfattningen kunde inte hämtas.";
+    }
 
     // Totalen räknas ut från funktionen total som är
     // importerad från stats.ts
-
     renderYear(
-      app,
-      year.login,
-      total(year.days),
-      activeDays(year.days),
-
-      // ===== MOSTAFA START - Callback för att spara året =====
-
-      () => {
-        savedYears.save(year.login);
-      },
-
-      // ===== MOSTAFA END =====
-    );
+  app,
+  year.login,
+  total(year.days),
+  activeDays(year.days),
+  summary,
+  bestDay(year.days),
+  longestStreak(year.days),
+  topLanguage(year.repos),
+  () => {
+    savedYears.save(year.login);
+  },
+);
   } catch (error) {
     renderError(
       app,
-      error instanceof Error ? error.message : "Något gick fel.",
+      error instanceof Error ? error.message : "Något gick fel."
     );
   }
 }
@@ -129,5 +147,5 @@ startRouter(
 
     // ===== MOSTAFA END =====
   ],
-  showNotFound,
+  showNotFound
 );
