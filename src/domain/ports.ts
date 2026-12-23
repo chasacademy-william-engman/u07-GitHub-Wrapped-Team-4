@@ -17,5 +17,6 @@ export type Writer = {
 
 export type SavedYears = {
   save(login: string): void;
+  remove(login: string): void;
   list(): string[];
 };
