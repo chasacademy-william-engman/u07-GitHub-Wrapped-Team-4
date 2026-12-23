@@ -11,6 +11,11 @@ function link(content: string, href: string): HTMLAnchorElement {
   return element;
 }
 
+// Papperskorgen. En fast ikon, så den får läggas in som HTML.
+const TRASH_ICON = `<svg viewBox="0 0 20 20" aria-hidden="true">
+  <path d="M3.5 5.5h13M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M5 5.5l.8 10.6a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4L15 5.5M8.5 8.5v6M11.5 8.5v6" />
+</svg>`;
+
 //Här börjar rendering, det är detta som skapar sidan.
 // Alltså ingen desgn i HTML utan vi gör allt i kod.
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -108,6 +113,7 @@ export function renderYear(
   topLanguage: string | null,
   summary: string,
   isSaved: boolean,
+  onRemove: () => void,
 ): void {
   // Rubrik och användarnamn
   const context = el(
@@ -201,26 +207,42 @@ export function renderYear(
   status.id = "save-status";
   status.setAttribute("role", "status");
 
-  const saveButton = el("button", "button button--primary", "Spara");
+  const saveButton = el("button", "button button--primary");
   saveButton.type = "button";
 
-  function markAsSaved(): void {
-    saveButton.textContent = "Sparat";
-    saveButton.className = "button button--secondary";
-    saveButton.ariaDisabled = "true";
+  let saved = isSaved;
+
+  // Sparat år: knappen tar bort det. Inte sparat: knappen sparar det.
+  function showSaveState(): void {
+    if (saved) {
+      saveButton.className = "button button--secondary";
+      saveButton.replaceChildren();
+      saveButton.insertAdjacentHTML("beforeend", TRASH_ICON);
+      saveButton.append("Ta bort sparad");
+    } else {
+      saveButton.className = "button button--primary";
+      saveButton.replaceChildren("Spara");
+    }
   }
 
-  if (isSaved) markAsSaved();
+  showSaveState();
 
   saveButton.addEventListener("click", () => {
-    if (saveButton.ariaDisabled === "true") return; // Redan sparat
-
     try {
-      onSave();
-      markAsSaved();
-      status.textContent = "Året är sparat.";
+      if (saved) {
+        onRemove();
+        saved = false;
+        status.textContent = "Året är borttaget från sparade år.";
+      } else {
+        onSave();
+        saved = true;
+        status.textContent = "Året är sparat.";
+      }
+      showSaveState();
     } catch {
-      status.textContent = "Kunde inte spara året.";
+      status.textContent = saved
+        ? "Kunde inte ta bort året."
+        : "Kunde inte spara året.";
     }
   });
 
@@ -250,7 +272,11 @@ function days(count: number): string {
   return count === 1 ? "1 dag" : `${count} dagar`;
 }
 
-export function renderSaved(root: HTMLElement, logins: string[]): void {
+export function renderSaved(
+  root: HTMLElement,
+  logins: string[],
+  onRemove: (login: string) => void,
+): void {
   const title = el("h1", "page-title", "Sparade år");
 
   if (logins.length === 0) {
@@ -287,7 +313,15 @@ export function renderSaved(root: HTMLElement, logins: string[]): void {
         <path d="M3 10h13m-5-5 5 5-5 5" />
       </svg>`,
     );
-    list.append(el("li", "", userLink));
+
+    const removeButton = el("button", "icon-button");
+    removeButton.type = "button";
+    removeButton.setAttribute("aria-label", `Ta bort @${login}`);
+    removeButton.title = "Ta bort";
+    removeButton.insertAdjacentHTML("beforeend", TRASH_ICON);
+    removeButton.addEventListener("click", () => onRemove(login));
+
+    list.append(el("li", "", userLink, removeButton));
   }
 
   root.replaceChildren(el("section", "archive", title, list));

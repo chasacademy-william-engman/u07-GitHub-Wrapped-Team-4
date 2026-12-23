@@ -512,6 +512,32 @@ bdi {
 .saved-list a:hover svg {
   color: var(--accent);
 }
+.saved-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.saved-list li > a {
+  flex: 1;
+  min-width: 0;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--muted);
+}
+.icon-button:hover,
+.icon-button:focus-visible {
+  border-color: var(--rule);
+  color: var(--error);
+}
 
 @media (min-width: 375px) {
   .shell {

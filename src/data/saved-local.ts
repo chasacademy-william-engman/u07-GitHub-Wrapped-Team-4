@@ -24,6 +24,14 @@ export const savedLocal: SavedYears = {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   },
 
+  remove(login: string): void {
+    const updated = this.list().filter(
+      (name) => name.toLowerCase() !== login.toLowerCase(),
+    );
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  },
+
   list(): string[] {
     try {
       const data = localStorage.getItem(STORAGE_KEY);
@@ -34,14 +42,14 @@ export const savedLocal: SavedYears = {
 
       const result: unknown = JSON.parse(data);
 
-      if (!Array.isArray(result)) {
+      if (
+        !Array.isArray(result) ||
+        !result.every((item) => typeof item === "string" && isValidLogin(item))
+      ) {
         return [];
       }
 
-      return result.filter(
-        (item): item is string =>
-          typeof item === "string" && isValidLogin(item),
-      );
+      return result;
     } catch {
       return [];
     }

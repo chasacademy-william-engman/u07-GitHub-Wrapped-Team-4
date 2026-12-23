@@ -113,6 +113,9 @@ async function showYear(params: Params): Promise<void> {
       savedYears
         .list()
         .some((name) => name.toLowerCase() === year.login.toLowerCase()),
+      () => {
+        savedYears.remove(year.login);
+      },
     );
   } catch (error) {
     renderError(
@@ -124,7 +127,12 @@ async function showYear(params: Params): Promise<void> {
 
 function showSaved(): void {
   const logins = savedYears.list();
-  renderSaved(app, logins);
+  renderSaved(app, logins, removeSaved);
+}
+
+function removeSaved(login: string): void {
+  savedYears.remove(login);
+  showSaved();
 }
 
 function showNotFound(): void {
