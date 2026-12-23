@@ -133,12 +133,7 @@ startRouter(
   [
     { path: "/", view: showForm },
     { path: "/u/:login", view: showYear },
-
-    // ===== MOSTAFA START - Lägg till vägen för sparade år
-
     { path: "/sparade", view: showSaved },
-
-    // ===== MOSTAFA END =====
   ],
   showNotFound,
 );
