@@ -4,6 +4,11 @@
 // Hjälpfunktioner
 import type { Day } from "../domain/year";
 
+// Bilderna importeras, så att Vite tar med dem i bygget (dist/).
+import bearAtWorkUrl from "../../icons/bear-at-work.svg";
+import bearPortraitUrl from "../../icons/bear-portrait.svg";
+import shuttleUrl from "../../icons/shuttle.svg";
+
 function link(content: string, href: string): HTMLAnchorElement {
   const element = document.createElement("a");
   element.textContent = content;
@@ -69,7 +74,7 @@ export function renderForm(
   });
 
   const bear = el("img", "");
-  bear.src = "/icons/bear-at-work.svg";
+  bear.src = bearAtWorkUrl;
   bear.alt = "Rymdbjörnen kodar på en bärbar dator";
 
   const intro = el(
@@ -136,7 +141,7 @@ export function renderYear(
 
   // Totalen
   const bear = el("img", "");
-  bear.src = "/icons/bear-portrait.svg";
+  bear.src = bearPortraitUrl;
   bear.alt = "";
 
   const totalBox = el(
@@ -359,7 +364,7 @@ export function renderLoading(
   }
 
   const shuttle = el("img", "");
-  shuttle.src = "/icons/shuttle.svg";
+  shuttle.src = shuttleUrl;
   shuttle.alt = "";
   shuttle.width = 360;
   shuttle.height = 280;
