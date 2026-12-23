@@ -110,7 +110,7 @@ Ni är klara när allt i listan stämmer. Då är kraven för G uppfyllda, och n
 - [x] En text från modellen visas. Svarar modellen inte syns siffrorna ändå.
 - [x] Ett år går att spara. `/#/sparade` listar de sparade åren, och de finns kvar efter omladdning.
 - [x] Ett ogiltigt namn, ett namn som inte finns och en okänd adress ger en begriplig sida, inte en tom.
-- [ ] Appen är publicerad på Netlify och fungerar där.
+- [x] Appen är publicerad på Netlify och fungerar där.
 
 **Koden**
 
@@ -125,7 +125,7 @@ Ni är klara när allt i listan stämmer. Då är kraven för G uppfyllda, och n
 **Inlämningen**
 
 - [x] README:n förklarar hur appen körs och har minst ett arkitekturbeslut per person.
-- [ ] Repot är taggat senast lördag 2 januari kl. 23.59.
+- [x] Repot är taggat senast lördag 2 januari kl. 23.59.
 
 Allt i nästa avsnitt är frivilligt.
 
