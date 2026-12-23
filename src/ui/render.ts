@@ -32,12 +32,16 @@ export function renderForm(
 
   const form = document.createElement("form");
   form.append(label, text("button", "Visa året"));
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     onSubmit(input.value.trim());
   });
 
-  root.replaceChildren(text("h1", "Året i kod"), form);
+  const savedLink = link("Sparade år", "#/sparade");
+
+  root.replaceChildren(text("h1", "Året i kod"), form, savedLink);
+
   input.focus();
 }
 
@@ -46,6 +50,7 @@ export function renderYear(
   login: string,
   total: number,
   activeDays: number,
+  onSave: () => void,
   bestDay: Day | null,
   longestStreak: number,
   topLanguage: string | null,
@@ -56,6 +61,24 @@ export function renderYear(
 
   const activeDaysEl = text("p", `${activeDays} aktiva dagar`);
   activeDaysEl.className = "number";
+  
+  const saveButton = document.createElement("button");
+  saveButton.type = "button";
+  saveButton.textContent = "Spara året";
+
+  const message = text("p", "");
+  message.setAttribute("role", "status");
+
+  saveButton.addEventListener("click", () => {
+    try {
+      onSave();
+      saveButton.textContent = "Sparat!";
+      saveButton.disabled = true;
+      message.textContent = "Året är sparat.";
+    } catch {
+      message.textContent = "Kunde inte spara året.";
+    }
+  });
 
   let bestDayText = "Ingen dag";
 
@@ -75,6 +98,9 @@ export function renderYear(
     text("h1", `${login}, året i kod`),
     number,
     activeDaysEl,
+    saveButton,
+    message,
+    link("Sparade år", "#/sparade"),
     text("p", `Bästa dagen: ${bestDayText}`),
     text("p", `Längsta sviten: ${longestStreak} dagar`),
     text("p", `Mest använda språket: ${topLanguage ?? "Inget språk"}`),
@@ -82,6 +108,44 @@ export function renderYear(
     link("Ett år till", "#/"),
   );
 }
+
+// ===== MOSTAFA START - Sida för sparade år =====
+
+export function renderSaved(root: HTMLElement, logins: string[]): void {
+  const title = text("h1", "Sparade år"); // Mostafa
+
+  // Mostafa - Visa ett meddelande om listan är tom
+
+  if (logins.length === 0) {
+    root.replaceChildren(
+      title,
+      text("p", "Du har inga sparade år ännu."), // Mostafa
+      link("Till startsidan", "#/"),
+    );
+
+    return;
+  }
+
+  // Mostafa - Skapa en lista med sparade användarnamn
+
+  const list = document.createElement("ul"); // Mostafa
+
+  for (const login of logins) {
+    const item = document.createElement("li"); // Mostafa
+
+    const userLink = link(
+      login,
+      `#/u/${encodeURIComponent(login)}`, // Mostafa
+    );
+
+    item.append(userLink);
+    list.append(item);
+  }
+
+  root.replaceChildren(title, list, link("Till startsidan", "#/"));
+}
+
+// ===== MOSTAFA END =====
 
 export function renderLoading(root: HTMLElement, message: string): void {
   root.replaceChildren(text("p", message));

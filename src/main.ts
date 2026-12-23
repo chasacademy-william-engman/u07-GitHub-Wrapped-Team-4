@@ -4,14 +4,20 @@ import { writerLive } from "./data/writer-live";
 import { githubLive } from "./data/github-live";
 import { isValidLogin } from "./domain/login";
 import { total, activeDays, buildFacts, bestDay, longestStreak, topLanguage } from "./domain/stats";
-import type { GitHubSource, Writer } from "./domain/ports";
+import type { GitHubSource, Writer, SavedYears } from "./domain/ports";
+import { savedLocal } from "./data/saved-local";
 import {
   renderError,
   renderForm,
   renderLoading,
   renderNotFound,
   renderYear,
+
+  // ===== MOSTAFA START - Importera den nya vyn =====
+  renderSaved, // Mostafa
+  // ===== MOSTAFA END =====
 } from "./ui/render";
+
 import { navigate, startRouter, type Params } from "./ui/router";
 
 // main.ts är den enda filen som känner till alla delar.
@@ -29,6 +35,12 @@ const writer: Writer = live ? writerLive : writerFake;
 //
 // Samma sak gäller skribenten och de sparade åren.
 // const github: GitHubSource = githubFake;
+
+// ===== MOSTAFA START - Välj adapter för sparade år =====
+
+const savedYears: SavedYears = savedLocal; // Mostafa
+
+// ===== MOSTAFA END =====
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
@@ -57,7 +69,8 @@ async function showYear(params: Params): Promise<void> {
   const login = params.login;
   if (!isValidLogin(login)) return showNotFound();
 
-  renderLoading(app, "Hämtar året …");
+  renderLoading(app, "Hämtar året .");
+
   try {
     //github = githubFake
     const year = await github.getYear(login);
@@ -91,6 +104,9 @@ async function showYear(params: Params): Promise<void> {
   bestDay(year.days),
   longestStreak(year.days),
   topLanguage(year.repos),
+  () => {
+    savedYears.save(year.login);
+  },
 );
   } catch (error) {
     renderError(
@@ -100,6 +116,17 @@ async function showYear(params: Params): Promise<void> {
   }
 }
 
+// ===== MOSTAFA START - Vägen "/sparade" =====
+
+// Mostafa - Hämtar sparade användarnamn och visar dem i vyn.
+
+function showSaved(): void {
+  const logins = savedYears.list(); // Mostafa
+  renderSaved(app, logins); // Mostafa
+}
+
+// ===== MOSTAFA END =====
+
 // --- Allt annat ---
 
 function showNotFound(): void {
@@ -108,10 +135,17 @@ function showNotFound(): void {
 
 // Vägarna. Routern kör vyn för den väg som matchar adressen.
 // Två vägar finns. Den tredje, sidan med de sparade åren, lägger ni till.
+
 startRouter(
   [
     { path: "/", view: showForm },
     { path: "/u/:login", view: showYear },
+
+    // ===== MOSTAFA START - Lägg till vägen för sparade år
+
+    { path: "/sparade", view: showSaved },
+
+    // ===== MOSTAFA END =====
   ],
   showNotFound
 );
