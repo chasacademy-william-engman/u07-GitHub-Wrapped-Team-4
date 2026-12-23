@@ -1,5 +1,3 @@
-// Mostafa....
-
 import type { SavedYears } from "../domain/ports";
 import { isValidLogin } from "../domain/login";
 

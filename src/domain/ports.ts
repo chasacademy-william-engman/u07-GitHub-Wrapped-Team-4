@@ -15,7 +15,6 @@ export type Writer = {
 
 // Porten för de sparade åren skriver ni själva.
 
-// Mostafa....
 export type SavedYears = {
   save(login: string): void;
   list(): string[];

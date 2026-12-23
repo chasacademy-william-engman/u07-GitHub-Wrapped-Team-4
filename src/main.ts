@@ -3,7 +3,14 @@ import { writerFake } from "./data/writer-fake";
 import { writerLive } from "./data/writer-live";
 import { githubLive } from "./data/github-live";
 import { isValidLogin } from "./domain/login";
-import { total, activeDays, buildFacts, bestDay, longestStreak, topLanguage } from "./domain/stats";
+import {
+  total,
+  activeDays,
+  buildFacts,
+  bestDay,
+  longestStreak,
+  topLanguage,
+} from "./domain/stats";
 import type { GitHubSource, Writer, SavedYears } from "./domain/ports";
 import { savedLocal } from "./data/saved-local";
 import {
@@ -12,10 +19,7 @@ import {
   renderLoading,
   renderNotFound,
   renderYear,
-
-  // ===== MOSTAFA START - Importera den nya vyn =====
-  renderSaved, // Mostafa
-  // ===== MOSTAFA END =====
+  renderSaved,
 } from "./ui/render";
 
 import { navigate, startRouter, type Params } from "./ui/router";
@@ -36,11 +40,7 @@ const writer: Writer = live ? writerLive : writerFake;
 // Samma sak gäller skribenten och de sparade åren.
 // const github: GitHubSource = githubFake;
 
-// ===== MOSTAFA START - Välj adapter för sparade år =====
-
-const savedYears: SavedYears = savedLocal; // Mostafa
-
-// ===== MOSTAFA END =====
+const savedYears: SavedYears = savedLocal;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
@@ -95,39 +95,32 @@ async function showYear(params: Params): Promise<void> {
 
     // Totalen räknas ut från funktionen total som är
     // importerad från stats.ts
+
     renderYear(
-  app,
-  year.login,
-  total(year.days),
-  activeDays(year.days),
-  summary,
-  bestDay(year.days),
-  longestStreak(year.days),
-  topLanguage(year.repos),
-  () => {
-    savedYears.save(year.login);
-  },
-);
+      app,
+      year.login,
+      total(year.days),
+      activeDays(year.days),
+      () => {
+        savedYears.save(year.login);
+      },
+      bestDay(year.days),
+      longestStreak(year.days),
+      topLanguage(year.repos),
+      summary,
+    );
   } catch (error) {
     renderError(
       app,
-      error instanceof Error ? error.message : "Något gick fel."
+      error instanceof Error ? error.message : "Något gick fel.",
     );
   }
 }
 
-// ===== MOSTAFA START - Vägen "/sparade" =====
-
-// Mostafa - Hämtar sparade användarnamn och visar dem i vyn.
-
 function showSaved(): void {
-  const logins = savedYears.list(); // Mostafa
-  renderSaved(app, logins); // Mostafa
+  const logins = savedYears.list();
+  renderSaved(app, logins);
 }
-
-// ===== MOSTAFA END =====
-
-// --- Allt annat ---
 
 function showNotFound(): void {
   renderNotFound(app);
@@ -147,5 +140,5 @@ startRouter(
 
     // ===== MOSTAFA END =====
   ],
-  showNotFound
+  showNotFound,
 );
