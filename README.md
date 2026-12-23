@@ -3,7 +3,7 @@
 En app som visar någons år på GitHub under 2026: antal bidrag, aktiva dagar och mer statistik.
 Skriven i strikt TypeScript utan ramverk, med en egen router.
 
-**Publicerad version:** [Skriv länken till Netlify här]
+**Publicerad version:** https://6b2bca1addd839be1fdc18a8--u07-github-wrapped-team-4.netlify.app/?live
 
 ## Kör appen
 
