@@ -110,7 +110,9 @@ async function showYear(params: Params): Promise<void> {
       longestStreak(year.days),
       topLanguage(year.repos),
       summary,
-      savedYears.list().includes(year.login),
+      savedYears
+        .list()
+        .some((name) => name.toLowerCase() === year.login.toLowerCase()),
     );
   } catch (error) {
     renderError(
