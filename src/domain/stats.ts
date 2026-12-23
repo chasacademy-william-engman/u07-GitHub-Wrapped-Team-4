@@ -16,6 +16,7 @@ export function total(days: Day[]): number {
 export function activeDays(days: Day[]): number {
   return days.filter((day) => day.count !== 0).length;
 }
+
 export function bestDay(days: Day[]): Day | null {
   let best: Day | null = null;
 
@@ -67,4 +68,12 @@ export function topLanguage(repos: Repo[]): string | null {
   }
 
   return best;
+}
+
+export function buildFacts(
+  username: string,
+  contributions: number,
+  year: number
+): string[] {
+  return [`${username} gjorde ${contributions} bidrag under ${year}`];
 }
