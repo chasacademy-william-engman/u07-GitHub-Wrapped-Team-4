@@ -29,16 +29,11 @@ import { navigate, startRouter, type Params } from "./ui/router";
 
 // Än så länge finns bara den falska adaptern. När ni har skrivit den riktiga
 // väljer ni mellan dem här, till exempel med ?live i adressen:
-//
-// Kontrollerar om live finns i webbadressen (boolean)
+
 const live = new URLSearchParams(location.search).has("live");
-//   const github: GitHubSource = live ? githubLive : githubFake;
 const github: GitHubSource = live ? githubLive : githubFake;
 // Väljer skribent beroende på live (Writer)
 const writer: Writer = live ? writerLive : writerFake;
-//
-// Samma sak gäller skribenten och de sparade åren.
-// const github: GitHubSource = githubFake;
 
 const savedYears: SavedYears = savedLocal;
 
@@ -71,6 +66,9 @@ async function showYear(params: Params): Promise<void> {
 
   renderLoading(app, "Hämtar året .");
 
+  const arrive = renderLoading(app, "Hämtar året.");
+  const startHash = location.hash;
+
   try {
     //github = githubFake
     const year = await github.getYear(login);
@@ -89,9 +87,13 @@ async function showYear(params: Params): Promise<void> {
 
     try {
       summary = await writer.write(facts);
-    } catch {
+    } catch (error) {
+      console.error("Sammanfattningen misslyckades:", error);
       summary = "Sammanfattningen kunde inte hämtas.";
     }
+
+    await arrive(); // Visar "Framme" en kort stund
+    if (location.hash !== startHash) return; // Användaren har gått vidare
 
     // Totalen räknas ut från funktionen total som är
     // importerad från stats.ts
@@ -108,6 +110,9 @@ async function showYear(params: Params): Promise<void> {
       longestStreak(year.days),
       topLanguage(year.repos),
       summary,
+      savedYears
+        .list()
+        .some((name) => name.toLowerCase() === year.login.toLowerCase()),
     );
   } catch (error) {
     renderError(

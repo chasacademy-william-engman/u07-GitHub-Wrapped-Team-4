@@ -106,25 +106,25 @@ Ni är klara när allt i listan stämmer. Då är kraven för G uppfyllda, och n
 
 **Appen**
 
-- [ ] `/#/u/namn` visar ett riktigt år från GitHub: antal bidrag, längsta svit, bästa dag och mest använda språk.
-- [ ] En text från modellen visas. Svarar modellen inte syns siffrorna ändå.
-- [ ] Ett år går att spara. `/#/sparade` listar de sparade åren, och de finns kvar efter omladdning.
-- [ ] Ett ogiltigt namn, ett namn som inte finns och en okänd adress ger en begriplig sida, inte en tom.
+- [x] `/#/u/namn` visar ett riktigt år från GitHub: antal bidrag, längsta svit, bästa dag och mest använda språk.
+- [x] En text från modellen visas. Svarar modellen inte syns siffrorna ändå.
+- [x] Ett år går att spara. `/#/sparade` listar de sparade åren, och de finns kvar efter omladdning.
+- [x] Ett ogiltigt namn, ett namn som inte finns och en okänd adress ger en begriplig sida, inte en tom.
 - [ ] Appen är publicerad på Netlify och fungerar där.
 
 **Koden**
 
-- [ ] `npm run check` visar inga fel.
-- [ ] Statistiken räknas fram i domänen, med rena funktioner.
-- [ ] Inga bibliotek eller ramverk körs i webbläsaren.
-- [ ] GitHub och skribenten har var sin falsk och riktig adapter, och appen går att köra med båda.
-- [ ] De sparade åren ligger bakom en egen port.
-- [ ] Svaret från GitHub, svaret från modellen, det som läses från `localStorage` och namnet i adressen kontrolleras innan de används.
-- [ ] Inga nycklar finns i `dist/` efter `npm run build`.
+- [x] `npm run check` visar inga fel.
+- [x] Statistiken räknas fram i domänen, med rena funktioner.
+- [x] Inga bibliotek eller ramverk körs i webbläsaren.
+- [x] GitHub och skribenten har var sin falsk och riktig adapter, och appen går att köra med båda.
+- [x] De sparade åren ligger bakom en egen port.
+- [x] Svaret från GitHub, svaret från modellen, det som läses från `localStorage` och namnet i adressen kontrolleras innan de används.
+- [x] Inga nycklar finns i `dist/` efter `npm run build`.
 
 **Inlämningen**
 
-- [ ] README:n förklarar hur appen körs och har minst ett arkitekturbeslut per person.
+- [x] README:n förklarar hur appen körs och har minst ett arkitekturbeslut per person.
 - [ ] Repot är taggat senast lördag 2 januari kl. 23.59.
 
 Allt i nästa avsnitt är frivilligt.

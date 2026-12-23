@@ -34,14 +34,14 @@ export const savedLocal: SavedYears = {
 
       const result: unknown = JSON.parse(data);
 
-      if (
-        !Array.isArray(result) ||
-        !result.every((item) => typeof item === "string" && isValidLogin(item))
-      ) {
+      if (!Array.isArray(result)) {
         return [];
       }
 
-      return result;
+      return result.filter(
+        (item): item is string =>
+          typeof item === "string" && isValidLogin(item),
+      );
     } catch {
       return [];
     }

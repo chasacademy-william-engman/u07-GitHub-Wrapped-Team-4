@@ -1,14 +1,37 @@
 <!doctype html>
 <html lang="sv">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Året i kod</title>
-    <link rel="stylesheet" href="/src/style.css" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GitHub Wrapped — 2026</title>
+    <link rel="icon" href="./icons/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/main.ts"></script>
   </head>
   <body>
-    <nav><a href="#/">Året i kod</a></nav>
-    <main id="app" aria-live="polite"></main>
-    <script type="module" src="/src/main.ts"></script>
+    <a class="skip-link" href="#app">Hoppa till innehållet</a>
+
+    <header class="shell">
+      <div class="site-header">
+        <a class="brand" href="/">
+          <img src="./icons/logo.svg" alt="" width="40" height="40" />
+          <span>GitHub <span class="accent">Wrapped</span></span>
+        </a>
+        <nav aria-label="Huvudmeny">
+          <a class="nav-link" href="#/sparade">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5.5 3.5h9v13L10 13.4l-4.5 3.1z" />
+            </svg>
+            Sparade år
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="shell" id="app" tabindex="-1"></main>
+
+    <footer class="shell">
+      <p class="site-footer">GitHub Wrapped / 2026 års utgåva</p>
+    </footer>
   </body>
 </html>

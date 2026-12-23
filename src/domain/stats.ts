@@ -21,6 +21,8 @@ export function bestDay(days: Day[]): Day | null {
   let best: Day | null = null;
 
   for (const day of days) {
+    if (day.count === 0) continue;
+
     if (best === null || day.count > best.count) {
       best = day;
     }
@@ -73,7 +75,7 @@ export function topLanguage(repos: Repo[]): string | null {
 export function buildFacts(
   username: string,
   contributions: number,
-  year: number
+  year: number,
 ): string[] {
   return [`${username} gjorde ${contributions} bidrag under ${year}`];
 }

@@ -3,11 +3,6 @@
 
 // Hjälpfunktioner
 import type { Day } from "../domain/year";
-function text(tag: string, content: string): HTMLElement {
-  const element = document.createElement(tag);
-  element.textContent = content;
-  return element;
-}
 
 function link(content: string, href: string): HTMLAnchorElement {
   const element = document.createElement("a");
@@ -18,30 +13,87 @@ function link(content: string, href: string): HTMLAnchorElement {
 
 //Här börjar rendering, det är detta som skapar sidan.
 // Alltså ingen desgn i HTML utan vi gör allt i kod.
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className: string,
+  ...children: (Node | string)[]
+) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.append(...children);
+  return node;
+}
+
 export function renderForm(
   root: HTMLElement,
   onSubmit: (login: string) => void,
 ): void {
-  const input = document.createElement("input");
+  const input = el("input", "");
+  input.id = "github-user";
   input.name = "login";
   input.required = true;
   input.autocomplete = "off";
 
-  const label = text("label", "Användarnamn på GitHub ");
-  label.append(input);
+  const label = el("label", "", "Användarnamn på GitHub");
+  label.htmlFor = "github-user";
 
-  const form = document.createElement("form");
-  form.append(label, text("button", "Visa året"));
+  const arrow = el("img", "");
+  arrow.src = "/icons/arrow.svg";
+  arrow.alt = "";
+  arrow.width = 20;
+
+  const form = el(
+    "form",
+    "username-form",
+    label,
+    el(
+      "div",
+      "form-actions",
+      el("div", "input-group", el("span", "", "@"), input),
+      el("button", "button button--primary", "Visa året", arrow),
+    ),
+    el("p", "note", "Visar statistik för ett användarnamn."),
+  );
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     onSubmit(input.value.trim());
   });
 
-  const savedLink = link("Sparade år", "#/sparade");
+  const bear = el("img", "");
+  bear.src = "/icons/bear-at-work.svg";
+  bear.alt = "Rymdbjörnen kodar på en bärbar dator";
 
-  root.replaceChildren(text("h1", "Året i kod"), form, savedLink);
+  const intro = el(
+    "div",
+    "",
+    el(
+      "h1",
+      "hero-title",
+      "Året ",
+      el("span", "", "i kod", el("span", "accent", ".")),
+    ),
+    el(
+      "p",
+      "intro",
+      "Se dina GitHub-bidrag, sviter och din mest aktiva dag under 2026.",
+    ),
+    form,
+  );
 
+  const poster = el(
+    "figure",
+    "poster",
+    bear,
+    el(
+      "figcaption",
+      "",
+      el("span", "", "Rymdbjörnen"),
+      el("span", "accent", "2026"),
+    ),
+  );
+
+  root.replaceChildren(el("section", "home", intro, poster));
   input.focus();
 }
 
@@ -55,32 +107,43 @@ export function renderYear(
   longestStreak: number,
   topLanguage: string | null,
   summary: string,
+  isSaved: boolean,
 ): void {
-  const number = text("p", `${total} bidrag`);
-  number.className = "number";
+  // Rubrik och användarnamn
+  const context = el(
+    "p",
+    "",
+    el("bdi", "", `@${login}`),
+    el("span", "", "1 jan – 31 dec"),
+  );
+  context.id = "recap-context";
 
-  const activeDaysEl = text("p", `${activeDays} aktiva dagar`);
-  activeDaysEl.className = "number";
+  const header = el(
+    "header",
+    "recap-header",
+    el("h1", "page-title", el("span", "accent", "2026"), " i kod"),
+    el("div", "recap-meta", context),
+  );
 
-  const saveButton = document.createElement("button");
-  saveButton.type = "button";
-  saveButton.textContent = "Spara året";
+  // Totalen
+  const bear = el("img", "");
+  bear.src = "/icons/bear-portrait.svg";
+  bear.alt = "";
 
-  const message = text("p", "");
-  message.setAttribute("role", "status");
+  const totalBox = el(
+    "section",
+    "total",
+    el(
+      "div",
+      "",
+      el("h2", "", "Totalt antal bidrag"),
+      el("p", "total-value", total.toLocaleString("sv-SE")),
+    ),
+    bear,
+  );
 
-  saveButton.addEventListener("click", () => {
-    try {
-      onSave();
-      saveButton.textContent = "Sparat!";
-      saveButton.disabled = true;
-      message.textContent = "Året är sparat.";
-    } catch {
-      message.textContent = "Kunde inte spara året.";
-    }
-  });
-
-  let bestDayText = "Ingen dag";
+  // Höjdpunkter
+  let bestDayValue = el("dd", "", "Ingen dag");
 
   if (bestDay !== null) {
     const date = new Date(bestDay.date).toLocaleDateString("sv-SE", {
@@ -88,71 +151,229 @@ export function renderYear(
       month: "long",
       timeZone: "UTC",
     });
-
-    bestDayText = `${date} (${bestDay.count} bidrag)`;
+    bestDayValue = el(
+      "dd",
+      "",
+      date,
+      el("span", "", `${bestDay.count} bidrag den dagen`),
+    );
   }
-  const summaryEl = text("p", summary);
-  summaryEl.className = "summary";
+
+  const highlights = el(
+    "section",
+    "highlights",
+    el("h2", "", "Höjdpunkter"),
+    el(
+      "dl",
+      "",
+      el(
+        "div",
+        "",
+        el("dt", "", "Aktiva dagar"),
+        el("dd", "", days(activeDays)),
+      ),
+      el(
+        "div",
+        "",
+        el("dt", "", "Längsta svit"),
+        el("dd", "", days(longestStreak)),
+      ),
+      el("div", "", el("dt", "", "Mest aktiva dag"), bestDayValue),
+      el(
+        "div",
+        "",
+        el("dt", "", "Mest använda språk"),
+        el("dd", "", topLanguage ?? "Inget språk"),
+      ),
+    ),
+  );
+
+  // Sammanfattning
+  const summaryBox = el(
+    "section",
+    "summary",
+    el("h2", "", "Ditt år i ord"),
+    el("p", "", summary),
+  );
+
+  // Knappar
+  const status = el("p", "note");
+  status.id = "save-status";
+  status.setAttribute("role", "status");
+
+  const saveButton = el("button", "button button--primary", "Spara");
+  saveButton.type = "button";
+
+  function markAsSaved(): void {
+    saveButton.textContent = "Sparat";
+    saveButton.className = "button button--secondary";
+    saveButton.ariaDisabled = "true";
+  }
+
+  if (isSaved) markAsSaved();
+
+  saveButton.addEventListener("click", () => {
+    if (saveButton.ariaDisabled === "true") return; // Redan sparat
+
+    try {
+      onSave();
+      markAsSaved();
+      status.textContent = "Året är sparat.";
+    } catch {
+      status.textContent = "Kunde inte spara året.";
+    }
+  });
+
+  const again = el("a", "text-action");
+  again.href = "#/";
+  again.innerHTML = `
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M3 9a7 7 0 1 1 2 6m-2-11v5h5" />
+    </svg>
+    Börja om`;
 
   root.replaceChildren(
-    text("h1", `${login}, året i kod`),
-    number,
-    activeDaysEl,
-    saveButton,
-    message,
-    link("Sparade år", "#/sparade"),
-    text("p", `Bästa dagen: ${bestDayText}`),
-    text("p", `Längsta sviten: ${longestStreak} dagar`),
-    text("p", `Mest använda språket: ${topLanguage ?? "Inget språk"}`),
-    summaryEl,
-    link("Ett år till", "#/"),
+    el(
+      "article",
+      "recap",
+      header,
+      totalBox,
+      highlights,
+      summaryBox,
+      el("div", "recap-actions", saveButton, again),
+      status,
+    ),
   );
+}
+
+function days(count: number): string {
+  return count === 1 ? "1 dag" : `${count} dagar`;
 }
 
 export function renderSaved(root: HTMLElement, logins: string[]): void {
-  const title = text("h1", "Sparade år");
+  const title = el("h1", "page-title", "Sparade år");
 
   if (logins.length === 0) {
-    root.replaceChildren(
-      title,
-      text("p", "Du har inga sparade år ännu."),
-      link("Till startsidan", "#/"),
+    const start = link("Visa ett år", "#/");
+    start.className = "button button--primary";
+
+    const empty = el(
+      "div",
+      "archive-empty",
+      el("h2", "", "Inga sparade år ännu"),
+      el(
+        "p",
+        "",
+        "Tryck på Spara i en årsöversikt så hittar du den här sedan.",
+      ),
+      start,
     );
 
+    root.replaceChildren(el("section", "archive", title, empty));
     return;
   }
 
-  const list = document.createElement("ul");
+  const list = el("ul", "saved-list");
 
   for (const login of logins) {
-    const item = document.createElement("li");
-
-    const userLink = link(login, `#/u/${encodeURIComponent(login)}`);
-
-    item.append(userLink);
-    list.append(item);
+    const userLink = link("", `#/u/${encodeURIComponent(login)}`);
+    userLink.append(
+      el("span", "", el("bdi", "", `@${login}`), el("span", "note", "2026")),
+    );
+    // Bara den fasta pilen läggs in som HTML, aldrig användarnamnet
+    userLink.insertAdjacentHTML(
+      "beforeend",
+      `<svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M3 10h13m-5-5 5 5-5 5" />
+      </svg>`,
+    );
+    list.append(el("li", "", userLink));
   }
 
-  root.replaceChildren(title, list, link("Till startsidan", "#/"));
-}
-
-export function renderLoading(root: HTMLElement, message: string): void {
-  root.replaceChildren(text("p", message));
-}
-
-export function renderError(root: HTMLElement, message: string): void {
-  const error = text("p", message);
-  error.className = "error";
-  root.replaceChildren(
-    text("h1", "Något gick snett"),
-    error,
-    link("Tillbaka", "#/"),
-  );
+  root.replaceChildren(el("section", "archive", title, list));
 }
 
 export function renderNotFound(root: HTMLElement): void {
+  const start = link("Till startsidan", "#/");
+  start.className = "button button--primary";
+
   root.replaceChildren(
-    text("h1", "Sidan finns inte"),
-    link("Till startsidan", "#/"),
+    el(
+      "section",
+      "archive",
+      el("h1", "page-title", "Sidan finns inte"),
+      el("p", "intro", "Kontrollera adressen eller börja om från startsidan."),
+      start,
+    ),
+  );
+}
+
+export function renderLoading(
+  root: HTMLElement,
+  message: string,
+): () => Promise<void> {
+  const status = el("p", "intro", message);
+  status.setAttribute("role", "status");
+
+  const steps = ["Redo", "På väg", "Framme"].map((name, index) =>
+    el("li", "", el("span", "", `0${index + 1}`), name),
+  );
+
+  function showStep(active: number): void {
+    steps.forEach((step, index) => {
+      if (index === active) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    });
+  }
+
+  const shuttle = el("img", "");
+  shuttle.src = "/icons/shuttle.svg";
+  shuttle.alt = "";
+  shuttle.width = 360;
+  shuttle.height = 280;
+
+  root.replaceChildren(
+    el(
+      "section",
+      "launch",
+      el(
+        "div",
+        "",
+        el("h1", "page-title", "Vi har ", el("span", "accent", "lyft.")),
+        status,
+        el("ol", "steps", ...steps),
+      ),
+      el("div", "shuttle", shuttle),
+    ),
+  );
+
+  showStep(0); // Redo
+  const timer = setTimeout(() => showStep(1), 800); // På väg
+
+  // Anropas när datan har kommit: visar "Framme" en kort stund
+  return async () => {
+    clearTimeout(timer);
+    showStep(2);
+    await new Promise((resolve) => setTimeout(resolve, 700));
+  };
+}
+
+export function renderError(root: HTMLElement, message: string): void {
+  const retry = el("button", "button button--primary", "Försök igen");
+  retry.type = "button";
+  retry.addEventListener("click", () => location.reload());
+
+  const back = link("Börja om", "#/");
+  back.className = "text-action";
+
+  root.replaceChildren(
+    el(
+      "section",
+      "archive",
+      el("h1", "page-title", "Något gick snett"),
+      el("p", "intro", message),
+      retry,
+      back,
+    ),
   );
 }
