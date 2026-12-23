@@ -1,6 +1,7 @@
 import { githubFake } from "./data/github-fake";
 import { writerFake } from "./data/writer-fake";
 import { writerLive } from "./data/writer-live";
+import { githubLive } from "./data/github-live";
 import { isValidLogin } from "./domain/login";
 import type { GitHubSource, Writer } from "./domain/ports";
 import { total, activeDays, buildFacts } from "./domain/stats";
@@ -21,14 +22,13 @@ import { navigate, startRouter, type Params } from "./ui/router";
 //
 // Kontrollerar om live finns i webbadressen (boolean)
 const live = new URLSearchParams(location.search).has("live");
-
+//   const github: GitHubSource = live ? githubLive : githubFake;
+const github: GitHubSource = live ? githubLive : githubFake;
 // Väljer skribent beroende på live (Writer)
 const writer: Writer = live ? writerLive : writerFake;
-
-//   const github: GitHubSource = live ? githubLive : githubFake;
 //
 // Samma sak gäller skribenten och de sparade åren.
-const github: GitHubSource = githubFake;
+// const github: GitHubSource = githubFake;
 
 function findApp(): HTMLElement {
   const element = document.querySelector<HTMLElement>("#app");
